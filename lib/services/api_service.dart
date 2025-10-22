@@ -4,8 +4,9 @@ import '../models/airdrop.dart';
 import '../models/user_preferences.dart';
 
 class ApiService {
-  // Update this URL to your deployed server or use localhost for dev
-  static const String baseUrl = 'http://localhost:3001/api';
+  // Production server URL
+  static const String baseUrl = 'https://coinairdropserver.onrender.com/api';
+  // For local development, use: 'http://localhost:3001/api'
 
   // Airdrops
   Future<List<Airdrop>> getAirdrops({

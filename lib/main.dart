@@ -9,7 +9,6 @@ import 'services/notification_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/detail_screen.dart';
 import 'screens/settings_screen.dart';
-import 'firebase_options.dart';
 
 // Background message handler
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -20,8 +19,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Initialize Firebase (like USDTSignal project)
+  await Firebase.initializeApp();
+  print('✅ Firebase initialized successfully');
 
   // Initialize Firebase Messaging
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -49,7 +49,6 @@ class MyApp extends StatelessWidget {
             brightness: Brightness.light,
           ),
           useMaterial3: true,
-          fontFamily: 'Inter',
         ),
         darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
@@ -57,7 +56,6 @@ class MyApp extends StatelessWidget {
             brightness: Brightness.dark,
           ),
           useMaterial3: true,
-          fontFamily: 'Inter',
         ),
         themeMode: ThemeMode.system,
         initialRoute: '/',
