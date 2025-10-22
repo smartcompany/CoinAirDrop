@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "660253614709",
+    "project_id": "airdroprader",
+    "storage_bucket": "airdroprader.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660253614709:android:c563f07599e398d294ce3c",
+        "android_client_info": {
+          "package_name": "com.smartcompany.airdrop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCt_qUoMQR7R_Y_5Dd0rhCv1zPdCwV-OOQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
