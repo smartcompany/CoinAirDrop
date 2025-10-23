@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:url_launcher/url_launcher.dart';
 import '../models/airdrop.dart';
 
 class AirdropCard extends StatelessWidget {
@@ -126,6 +127,27 @@ class AirdropCard extends StatelessWidget {
 
               const SizedBox(height: 12),
 
+              // View on Exchange Button
+              if (airdrop.targetUrl != null)
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _openUrl(airdrop.targetUrl!),
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: const Text('View on Exchange'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _getExchangeColor(airdrop.exchange),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+
+              if (airdrop.targetUrl != null) const SizedBox(height: 8),
+
               // Footer: Date and KYC
               Row(
                 children: [
@@ -135,7 +157,6 @@ class AirdropCard extends StatelessWidget {
                     timeago.format(airdrop.postDate),
                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
-
                   if (airdrop.snapshotTime != null) ...[
                     const SizedBox(width: 16),
                     Icon(Icons.camera_alt, size: 16, color: Colors.grey[600]),
@@ -145,9 +166,7 @@ class AirdropCard extends StatelessWidget {
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
-
                   const Spacer(),
-
                   if (airdrop.kycRequired)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -195,5 +214,12 @@ class AirdropCard extends StatelessWidget {
     if (riskScore <= 30) return Colors.green;
     if (riskScore <= 60) return Colors.orange;
     return Colors.red;
+  }
+
+  Future<void> _openUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 }

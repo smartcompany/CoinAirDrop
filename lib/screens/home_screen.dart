@@ -21,7 +21,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserPreferencesProvider>().initialize();
-      context.read<AirdropProvider>().fetchAirdrops();
+      final airdropProvider = context.read<AirdropProvider>();
+      airdropProvider.fetchExchanges(); // Load exchanges first
+      airdropProvider.fetchAirdrops();
     });
   }
 

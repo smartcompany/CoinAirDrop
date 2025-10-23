@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/airdrop.dart';
 import '../models/user_preferences.dart';
+import '../config/api_config.dart';
 
 class ApiService {
-  // Production server URL
-  static const String baseUrl = 'https://coinairdropserver.onrender.com/api';
-  // For local development, use: 'http://localhost:3001/api'
+  // Use ApiConfig for flexible URL management
+  static const String baseUrl = ApiConfig.baseUrl;
 
   // Airdrops
   Future<List<Airdrop>> getAirdrops({
@@ -98,6 +98,19 @@ class ApiService {
 
     if (response.statusCode != 200) {
       throw Exception('Failed to report scam');
+    }
+  }
+
+  // Exchanges
+  Future<List<String>> getExchanges() async {
+    final response = await http.get(Uri.parse('$baseUrl/exchanges'));
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> exchangesJson = data['exchanges'] as List;
+      return exchangesJson.map((exchange) => exchange as String).toList();
+    } else {
+      throw Exception('Failed to load exchanges');
     }
   }
 }

@@ -47,8 +47,7 @@ class FilterBar extends StatelessWidget {
                   children: [
                     // Exchange Filter
                     _FilterChip(
-                      label:
-                          provider.selectedExchange?.toUpperCase() ??
+                      label: provider.selectedExchange?.toUpperCase() ??
                           'All Exchanges',
                       isSelected: provider.selectedExchange != null,
                       onTap: () => _showExchangeFilter(context, provider),
@@ -102,15 +101,40 @@ class FilterBar extends StatelessWidget {
               ),
             ),
             _buildExchangeOption(context, provider, null, 'All Exchanges'),
-            _buildExchangeOption(context, provider, 'binance', 'Binance'),
-            _buildExchangeOption(context, provider, 'bybit', 'Bybit'),
-            _buildExchangeOption(context, provider, 'upbit', 'Upbit'),
-            _buildExchangeOption(context, provider, 'bithumb', 'Bithumb'),
+            // Dynamically generate exchange options from provider
+            ...provider.exchanges.map((exchange) => _buildExchangeOption(
+                context, provider, exchange, _formatExchangeName(exchange))),
             const SizedBox(height: 16),
           ],
         );
       },
     );
+  }
+
+  String _formatExchangeName(String exchange) {
+    // Format exchange names for display
+    switch (exchange.toLowerCase()) {
+      case 'binance':
+        return 'Binance';
+      case 'bybit':
+        return 'Bybit';
+      case 'upbit':
+        return 'Upbit';
+      case 'bithumb':
+        return 'Bithumb';
+      case 'okx':
+        return 'OKX';
+      case 'coinbase':
+        return 'Coinbase';
+      case 'kraken':
+        return 'Kraken';
+      case 'huobi':
+        return 'Huobi';
+      case 'kucoin':
+        return 'KuCoin';
+      default:
+        return exchange.toUpperCase();
+    }
   }
 
   Widget _buildExchangeOption(

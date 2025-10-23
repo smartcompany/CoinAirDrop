@@ -7,15 +7,12 @@ class ApiConfig {
   // Production server
   static const String production = 'https://coinairdropserver.onrender.com/api';
 
-  // Local development server
-  static const String development = 'http://localhost:3001/api';
-
-  // Android emulator (local server)
-  static const String androidEmulator = 'http://10.0.2.2:3001/api';
+  // Local development server (port 3002)
+  static const String development = 'http://127.0.0.1:3002/api';
 
   // Currently active API URL
   static const String baseUrl =
-      production; // Change to 'development' or 'androidEmulator' for local testing
+      development; // Change to 'production' for production server
 
   // Server endpoints
   static const String airdrops = '$baseUrl/airdrops';

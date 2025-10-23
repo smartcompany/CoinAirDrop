@@ -6,7 +6,9 @@ class AirdropProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
 
   List<Airdrop> _airdrops = [];
+  List<String> _exchanges = [];
   bool _isLoading = false;
+  bool _isLoadingExchanges = false;
   String? _error;
 
   // Filters
@@ -15,7 +17,9 @@ class AirdropProvider with ChangeNotifier {
   int? _maxRiskLevel;
 
   List<Airdrop> get airdrops => _airdrops;
+  List<String> get exchanges => _exchanges;
   bool get isLoading => _isLoading;
+  bool get isLoadingExchanges => _isLoadingExchanges;
   String? get error => _error;
   String? get selectedExchange => _selectedExchange;
   bool? get verifiedOnly => _verifiedOnly;
@@ -55,6 +59,24 @@ class AirdropProvider with ChangeNotifier {
     } catch (e) {
       debugPrint('Error fetching airdrop: $e');
       return null;
+    }
+  }
+
+  Future<void> fetchExchanges() async {
+    if (_isLoadingExchanges) return;
+
+    _isLoadingExchanges = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final exchanges = await _apiService.getExchanges();
+      _exchanges = exchanges;
+    } catch (e) {
+      _error = 'Failed to load exchanges: $e';
+    } finally {
+      _isLoadingExchanges = false;
+      notifyListeners();
     }
   }
 

@@ -2,36 +2,63 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 class NotificationService {
-  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  FirebaseMessaging? _firebaseMessaging;
+
+  NotificationService() {
+    if (!kIsWeb) {
+      try {
+        _firebaseMessaging = FirebaseMessaging.instance;
+      } catch (e) {
+        debugPrint('Firebase Messaging not available: $e');
+        _firebaseMessaging = null;
+      }
+    }
+  }
 
   Future<void> initialize() async {
-    // Request permission
-    NotificationSettings settings = await _firebaseMessaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
-    );
+    if (kIsWeb || _firebaseMessaging == null) {
+      debugPrint('FCM은 웹에서 지원되지 않거나 Firebase가 초기화되지 않았습니다.');
+      return;
+    }
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      debugPrint('User granted permission');
+    try {
+      // Request permission
+      NotificationSettings settings =
+          await _firebaseMessaging!.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
 
-      // Get FCM token
-      final token = await _firebaseMessaging.getToken();
-      debugPrint('FCM Token: $token');
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        debugPrint('User granted permission');
 
-      // Listen for foreground messages
-      FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+        // Get FCM token
+        final token = await _firebaseMessaging!.getToken();
+        debugPrint('FCM Token: $token');
 
-      // Listen for when user taps on notification
-      FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
-    } else {
-      debugPrint('User declined or has not accepted permission');
+        // Listen for foreground messages
+        FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+
+        // Listen for when user taps on notification
+        FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
+      } else {
+        debugPrint('User declined or has not accepted permission');
+      }
+    } catch (e) {
+      debugPrint('Firebase Messaging initialization failed: $e');
     }
   }
 
   Future<String?> getToken() async {
-    return await _firebaseMessaging.getToken();
+    if (kIsWeb || _firebaseMessaging == null) return null;
+    try {
+      return await _firebaseMessaging!.getToken();
+    } catch (e) {
+      debugPrint('Failed to get FCM token: $e');
+      return null;
+    }
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
@@ -53,10 +80,20 @@ class NotificationService {
   }
 
   Future<void> subscribeToTopic(String topic) async {
-    await _firebaseMessaging.subscribeToTopic(topic);
+    if (kIsWeb || _firebaseMessaging == null) return;
+    try {
+      await _firebaseMessaging!.subscribeToTopic(topic);
+    } catch (e) {
+      debugPrint('Failed to subscribe to topic: $e');
+    }
   }
 
   Future<void> unsubscribeFromTopic(String topic) async {
-    await _firebaseMessaging.unsubscribeFromTopic(topic);
+    if (kIsWeb || _firebaseMessaging == null) return;
+    try {
+      await _firebaseMessaging!.unsubscribeFromTopic(topic);
+    } catch (e) {
+      debugPrint('Failed to unsubscribe from topic: $e');
+    }
   }
 }
